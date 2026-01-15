@@ -64,10 +64,7 @@ The tool will:
 Connecting to Gmail...
 ✓ Authenticated as you@gmail.com
 
-Scan Options
 Scan emails from the last N days (5):
-Maximum emails to scan (100):
-Use batch approval mode? [Y/n]:
 
 Scanning emails from the last 5 days...
 ✓ Fetched 87 emails
@@ -84,7 +81,6 @@ Scanning emails from the last 5 days...
 │  3   │ marketing.co        │     3   │
 ╰──────┴─────────────────────┴─────────╯
 
-Batch Mode
 Enter numbers to unsubscribe from (e.g., '1,3,5' or '1-10' or 'all')
 Press Enter to keep all subscriptions
 

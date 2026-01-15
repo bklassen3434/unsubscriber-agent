@@ -25,3 +25,4 @@ credentials/token.json
 
 # Logs
 *.log
+.claude/

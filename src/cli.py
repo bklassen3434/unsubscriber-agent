@@ -126,16 +126,11 @@ class CLI:
         )
         self.console.print(panel)
 
-    def get_approval(
-        self,
-        groups: list[SenderGroup],
-        batch_mode: bool = False
-    ) -> ApprovalResult:
+    def get_approval(self, groups: list[SenderGroup]) -> ApprovalResult:
         """Get user approval for unsubscribing from senders.
 
         Args:
             groups: List of SenderGroups to review
-            batch_mode: If True, ask for all at once
 
         Returns:
             ApprovalResult with approved and skipped senders
@@ -145,10 +140,7 @@ class CLI:
 
         self.display_sender_table(groups)
 
-        if batch_mode:
-            return self._batch_approval(groups)
-        else:
-            return self._individual_approval(groups)
+        return self._batch_approval(groups)
 
     def _batch_approval(self, groups: list[SenderGroup]) -> ApprovalResult:
         """Batch approval mode - approve/skip all or by range.
@@ -182,57 +174,6 @@ class CLI:
                 approved.append(group)
             else:
                 skipped.append(group)
-
-        return ApprovalResult(approved=approved, skipped=skipped)
-
-    def _individual_approval(self, groups: list[SenderGroup]) -> ApprovalResult:
-        """Individual approval mode - review each sender.
-
-        Args:
-            groups: List of SenderGroups
-
-        Returns:
-            ApprovalResult
-        """
-        approved = []
-        skipped = []
-
-        self.console.print("\n[bold]Individual Review Mode[/bold]")
-        self.console.print("Commands: [green]y[/green]=unsubscribe, [red]n[/red]=keep, "
-                         "[cyan]v[/cyan]=view details, [yellow]a[/yellow]=unsubscribe from all remaining, "
-                         "[dim]q[/dim]=quit\n")
-
-        for i, group in enumerate(groups, 1):
-            self.console.print(f"\n[bold]({i}/{len(groups)})[/bold] {group.sender_domain} "
-                             f"- {group.email_count} emails")
-
-            while True:
-                action = Prompt.ask(
-                    "Action",
-                    choices=["y", "n", "v", "a", "q"],
-                    default="n"
-                )
-
-                if action == "y":
-                    approved.append(group)
-                    self.print_success(f"Will unsubscribe: {group.sender_domain}")
-                    break
-                elif action == "n":
-                    skipped.append(group)
-                    break
-                elif action == "v":
-                    self.display_sender_details(group, i)
-                elif action == "a":
-                    # Unsubscribe from all remaining
-                    approved.append(group)
-                    approved.extend(groups[i:])
-                    self.print_success(f"Will unsubscribe from {len(groups) - i + 1} remaining senders")
-                    return ApprovalResult(approved=approved, skipped=skipped)
-                elif action == "q":
-                    # Skip all remaining
-                    skipped.append(group)
-                    skipped.extend(groups[i:])
-                    return ApprovalResult(approved=approved, skipped=skipped)
 
         return ApprovalResult(approved=approved, skipped=skipped)
 
@@ -322,8 +263,6 @@ class CLI:
         Returns:
             Dictionary with scan options
         """
-        self.console.print("\n[bold]Scan Options[/bold]")
-
         days = Prompt.ask(
             "Scan emails from the last N days",
             default="5"
@@ -334,23 +273,7 @@ class CLI:
         except ValueError:
             days = 5
 
-        max_emails = Prompt.ask(
-            "Maximum emails to scan",
-            default="100"
-        )
-
-        try:
-            max_emails = int(max_emails)
-        except ValueError:
-            max_emails = 100
-
-        batch_mode = Confirm.ask(
-            "Use batch approval mode?",
-            default=True
-        )
-
         return {
             'days_back': days,
-            'max_results': max_emails,
-            'batch_mode': batch_mode,
+            'max_results': 500,
         }

@@ -89,11 +89,7 @@ def main():
     cli.print_success(f"From {len(groups)} unique senders")
 
     # Step 7: Get user approval
-    cli.print_status("\n" + "=" * 50, style="bold")
-    cli.print_status("Review the senders below and approve unsubscriptions", style="bold")
-    cli.print_status("=" * 50, style="bold")
-
-    result = cli.get_approval(groups, batch_mode=options['batch_mode'])
+    result = cli.get_approval(groups)
 
     if not result.approved:
         cli.print_status("\nNo senders approved for unsubscription.")
